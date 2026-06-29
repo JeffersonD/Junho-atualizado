@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Motorista PRO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #06060f; --bg2: #0c0c1a; --bg3: #111122;
+    --border: #1e1e35; --border2: #2a2a45;
+    --text: #e2e2f0; --muted: #555570;
+    --green: #00e87a; --blue: #4d9fff; --purple: #7c6fff;
+    --orange: #ff7c3a; --red: #ff4d6a; --yellow: #f5c842;
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; height: 100%; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100dvh; max-width: 430px; margin: 0 auto; background: var(--bg); }
+
+  /* HEADER */
+  #header { background: linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%); border-bottom: 1px solid var(--border); padding: 14px 16px 0; flex-shrink: 0; z-index: 20; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .app-label { font-size: 10px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+  .app-title { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; line-height: 1.1; }
+  .status-pill { display: flex; align-items: center; gap: 6px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 20px; padding: 6px 12px; font-size: 11px; font-weight: 700; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .status-dot.ativo { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+  .tabs { display: flex; gap: 4px; margin-top: 10px; }
+  .tab-btn { flex: 1; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: .5px; cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif; }
+  .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+
+  /* CONTENT */
+  .tab-content { display: none; flex: 1; overflow-y: auto; padding-bottom: 90px; }
+  .tab-content.active { display: block; }
+  .tab-content::-webkit-scrollbar { width: 3px; }
+  .tab-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* CARDS */
+  .painel-wrap { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .card.glow-purple { border-color: #7c6fff33; box-shadow: 0 0 20px #7c6fff10; }
+  .card.glow-yellow { border-color: #f5c84233; box-shadow: 0 0 20px #f5c84210; }
+  .card-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-bottom: 10px; }
+
+  /* META */
+  .meta-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .meta-pct { font-size: 32px; font-weight: 900; line-height: 1; }
+  .prog-bar-bg { background: #1a1a2e; border-radius: 8px; height: 10px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 6px; }
+  .prog-bar-fill { height: 100%; border-radius: 8px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .meta-row2 { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  /* CAIXA */
+  .caixa-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .caixa-item { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .caixa-label { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+  .caixa-val { font-size: 13px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+
+  /* STAT */
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #0d0d1a; font-size: 12px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+  /* TURNOS */
+  .turno-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .turno-row:last-child { border-bottom: none; }
+  .turno-nome { font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .turno-val { font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ACTIONS */
+  .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-btn { background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 12px 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: all .15s; text-align: center; }
+  .action-btn:active { transform: scale(.97); opacity: .8; }
+
+  /* CHART */
+  #miniChart { width: 100%; height: 70px; display: none; }
+  #chartEmpty { font-size: 10px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  /* CHAT */
+  #messages { flex: 1; overflow-y: auto; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 8px; }
+  #messages::-webkit-scrollbar { width: 3px; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  .msg-wrap { display: flex; flex-direction: column; }
+  .msg-wrap.user { align-items: flex-end; }
+  .msg-wrap.sys  { align-items: flex-start; }
+  .msg-bubble { max-width: 88%; padding: 9px 13px; border-radius: 16px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .msg-wrap.user .msg-bubble { background: #1c1c40; border: 1px solid #3333aa; color: #a0a0ff; border-radius: 16px 16px 4px 16px; }
+  .msg-wrap.sys  .msg-bubble { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); border-radius: 16px 16px 16px 4px; }
+  .msg-wrap.sys .msg-bubble.success { border-color: #00e87a33; background: #00e87a08; }
+  .msg-wrap.sys .msg-bubble.error   { border-color: #ff4d6a33; background: #ff4d6a08; }
+  .msg-wrap.sys .msg-bubble.info    { border-color: #4d9fff33; background: #4d9fff08; }
+  .msg-time { font-size: 10px; color: var(--muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+
+  /* CHIPS */
+  .chips-row { padding: 6px 14px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip { background: var(--bg3); border: 1px solid var(--border2); border-radius: 20px; color: var(--muted); padding: 5px 11px; font-size: 11px; cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif; font-weight: 600; transition: all .15s; flex-shrink: 0; }
+  .chip:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* INPUT */
+  .input-bar { padding: 10px 14px 14px; background: linear-gradient(0deg,var(--bg) 85%,transparent); border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+  .input-bar input, .float-input input { flex: 1; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; color: var(--text); padding: 11px 14px; font-size: 14px; outline: none; font-family: 'Inter', sans-serif; transition: border-color .2s; }
+  .input-bar input:focus, .float-input input:focus { border-color: var(--purple); }
+  .input-bar input::placeholder, .float-input input::placeholder { color: var(--muted); }
+  .send-btn { background: linear-gradient(135deg,#5a4fff,#7c6fff); border: none; border-radius: 12px; color: #fff; padding: 11px 18px; font-weight: 900; font-size: 18px; cursor: pointer; transition: all .15s; box-shadow: 0 4px 15px #7c6fff33; }
+  .send-btn:active { transform: scale(.95); }
+  .float-input { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; padding: 10px 14px 18px; background: linear-gradient(0deg,var(--bg) 80%,transparent); display: flex; gap: 8px; z-index: 15; }
+
+  /* HISTÓRICO */
+  .hist-wrap { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .hist-empty { text-align: center; color: var(--muted); margin-top: 60px; font-size: 14px; line-height: 2; }
+  .hist-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .hist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .hist-date { font-weight: 800; font-size: 14px; }
+  .badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; letter-spacing: .5px; }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text); z-index: 100; opacity: 0; transition: all .3s; white-space: nowrap; box-shadow: 0 8px 24px #00000066; pointer-events: none; max-width: 380px; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* KM MODAL */
+  #km-modal { position: fixed; inset: 0; background: #000000bb; z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+  #km-modal.open { display: flex; }
+  .km-sheet { background: var(--bg2); border: 1px solid var(--border2); border-radius: 20px 20px 0 0; padding: 20px 18px 32px; width: 100%; max-width: 430px; }
+  .km-sheet h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .km-sheet p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .km-sheet input { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; color: var(--text); padding: 13px 16px; font-size: 16px; font-family: 'JetBrains Mono', monospace; outline: none; margin-bottom: 12px; }
+  .km-btns { display: flex; gap: 8px; }
+  .km-btns button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .km-skip { background: var(--bg3); color: var(--muted); border: 1px solid var(--border2) !important; }
+  .km-ok   { background: linear-gradient(135deg,#5a4fff,#7c6fff); color: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="header">
+    <div class="header-top">
+      <div>
+        <div class="app-label">Motorista PRO</div>
+        <div class="app-title">Painel Financeiro</div>
+      </div>
+      <div style="text-align:right">
+        <div class="status-pill">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusTxt">Parado</span>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="painel">📊 Painel</button>
+      <button class="tab-btn" data-tab="chat">💬 Chat</button>
+      <button class="tab-btn" data-tab="historico">📁 Histórico</button>
+    </div>
+  </div>
+
+  <!-- PAINEL -->
+  <div class="tab-content active" id="tab-painel">
+    <div class="painel-wrap">
+
+      <div class="card glow-purple">
+        <div class="card-label">🎯 Meta Diária</div>
+        <div class="meta-row">
+          <div class="meta-pct" id="metaPct">0%</div>
+          <div id="metaFalta" style="font-size:12px;font-weight:700;color:var(--orange)">Falta R$ 300,00</div>
+        </div>
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="progBar" style="width:0%"></div></div>
+        <div class="meta-row2">
+          <span id="metaLiqLabel">Líquido: R$ 0,00</span>
+          <span style="color:var(--purple)">Meta: R$ 300,00</span>
+        </div>
+      </div>
+
+      <div class="caixa-grid">
+        <div class="caixa-item">
+          <div class="caixa-label">Bruto</div>
+          <div class="caixa-val" id="cBruto" style="color:var(--green)">R$ 0,00</div>
+        </div>
+        <div class="caixa-item">
+          <div class="caixa-label">Gastos</div>
+          <div class="caixa-val" id="cGastos" style="color:var(--red)">R$ 0,00</div>
+        </div>
+        <div class="caixa-item">
+          <div class="caixa-label">Líquido</div>
+          <div class="caixa-val" id="cLiq" style="color:var(--blue)">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 14px">
+        <div class="card-label" style="margin-bottom:6px">📈 Acumulado do Dia</div>
+        <canvas id="miniChart"></canvas>
+        <div id="chartEmpty">Nenhuma corrida registrada ainda</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">🕐 Turnos</div>
+        <div class="turno-row">
+          <span class="turno-nome">🌅 Manhã</span>
+          <span class="turno-val" id="t-manha" style="color:var(--muted)">—</span>
+        </div>
+        <div class="turno-row">
+          <span class="turno-nome">🌤️ Tarde</span>
+          <span class="turno-val" id="t-tarde" style="color:var(--muted)">—</span>
+        </div>
+        <div class="turno-row">
+          <span class="turno-nome">🌙 Noite</span>
+          <span class="turno-val" id="t-noite" style="color:var(--muted)">—</span>
+        </div>
+      </div>
+
+      <div class="card glow-yellow">
+        <div class="card-label">📡 Telemetria KM</div>
+        <div class="stat-row"><span class="stat-label">KM Inicial</span><span class="stat-val" id="telKmI" style="color:var(--muted)">—</span></div>
+        <div class="stat-row"><span class="stat-label">KM Final</span><span class="stat-val" id="telKmF" style="color:var(--muted)">—</span></div>
+        <div class="stat-row"><span class="stat-label">KM Rodado</span><span class="stat-val" id="telKmTotal" style="color:var(--yellow)">0 km</span></div>
+        <div class="stat-row"><span class="stat-label">R$/km Bruto</span><span class="stat-val" id="telBKm">—</span></div>
+        <div class="stat-row"><span class="stat-label">R$/km Líquido</span><span class="stat-val" id="telLKm" style="color:var(--blue)">—</span></div>
+        <div class="stat-row"><span class="stat-label">Corridas</span><span class="stat-val" id="telCorridas" style="color:var(--purple)">0</span></div>
+      </div>
+
+      <div class="card-label" style="padding:0 2px">⚡ Ações Rápidas</div>
+      <div class="actions-grid">
+        <button class="action-btn" id="btnTurno" style="color:var(--green);border-color:#00e87a33;background:#00e87a08" onclick="cmdTurno()">▶ Abrir Turno</button>
+        <button class="action-btn" style="color:var(--yellow);border-color:#f5c84233;background:#f5c84208" onclick="cmd('fechar dia')">📁 Fechar Dia</button>
+        <button class="action-btn" style="color:var(--orange);border-color:#ff7c3a33;background:#ff7c3a08" onclick="showKmModal()">🚗 Registrar KM</button>
+        <button class="action-btn" style="color:var(--purple);border-color:#7c6fff33;background:#7c6fff08" onclick="switchTab('chat')">💬 Abrir Chat</button>
+      </div>
+
+      <div style="height:4px"></div>
+    </div>
+
+    <div class="float-input">
+      <input type="text" id="floatInput" placeholder="Valor da corrida ou comando..." inputmode="decimal"
+        onkeydown="if(event.key==='Enter') sendFloat()">
+      <button class="send-btn" onclick="sendFloat()">↑</button>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="tab-content" id="tab-chat" style="display:none;padding-bottom:0">
+    <div style="display:flex;flex-direction:column;height:100%">
+      <div id="messages"></div>
+      <div class="chips-row">
+        <div class="chip" onclick="cmd('abrir turno')">▶ abrir turno</div>
+        <div class="chip" onclick="cmd('fechamento turno')">⏹ fechar turno</div>
+        <div class="chip" onclick="cmd('fechar dia')">📁 fechar dia</div>
+        <div class="chip" onclick="cmd('cancelar última')">↩ cancelar</div>
+        <div class="chip" onclick="cmd('listar comandos')">📋 comandos</div>
+        <div class="chip" onclick="cmd('modo controle')">🔒 controle</div>
+      </div>
+      <div class="input-bar">
+        <input type="text" id="chatInput" placeholder="Valor da corrida, despesa ou comando..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}">
+        <button class="send-btn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="tab-content" id="tab-historico" style="display:none">
+    <div class="hist-wrap" id="histWrap">
+      <div class="hist-empty" id="histEmpty">📁 Nenhum dia fechado ainda.<br><span style="font-size:12px">Use "fechar dia" para registrar.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="km-modal">
+  <div class="km-sheet">
+    <h3>🚗 Registrar KM</h3>
+    <p id="kmDesc">Informe o KM atual do odômetro.</p>
+    <input type="number" id="kmInput" placeholder="Ex: 45230" inputmode="numeric"
+      onkeydown="if(event.key==='Enter') confirmKm()">
+    <div class="km-btns">
+      <button class="km-skip" onclick="closeKmModal()">Pular</button>
+      <button class="km-ok" onclick="confirmKm()">✓ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════
+const META = 300;
+
+// Estado limpo — fonte única da verdade
+let S = {
+  corridas: [],    // [{val: number, hora: timestamp}]
+  despesas: [],    // [{desc: string, val: number, hora: timestamp}]
+  turnos: [],      // [{nome, kmI, kmF, ativo}]
+  turnoAtivo: null,
+  kmI: null,       // KM inicial do turno ativo
+  modoControle: false,
+  historico: [],
+};
+
+let lastUndo = null;
+let activeTab = 'painel';
+let kmCb = null;
+
+// ── Cálculos derivados (sempre a partir das listas) ──
+function getBruto()  { return S.corridas.reduce((a,c) => a + c.val, 0); }
+function getGastos() { return S.despesas.reduce((a,d) => a + d.val, 0); }
+function getLiq()    { return getBruto() - getGastos(); }
+function getKmTotal() {
+  return S.turnos.filter(t => t.kmI && t.kmF).reduce((a,t) => a + (t.kmF - t.kmI), 0);
+}
+function getKmAtivo() {
+  if (S.kmI && S.turnoAtivo) return S.kmI;
+  return null;
+}
+
+// ── Persist ──
+function save() { try { localStorage.setItem('mpro_v4', JSON.stringify(S)); } catch(e){} }
+function load() { try { const d = localStorage.getItem('mpro_v4'); if (d) S = {...S, ...JSON.parse(d)}; } catch(e){} }
+
+// ── Helpers ──
+const fmt = v => 'R$\u00a0' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+function agora() { return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function hoje()  { return new Date().toLocaleDateString('pt-BR'); }
+function parseValor(txt) {
+  const c = txt.trim().replace(/\./g,'').replace(',','.');
+  const v = parseFloat(c);
+  return isNaN(v) ? null : Math.round(v * 100) / 100;
+}
+function getTurnoNome() {
+  const h = new Date().getHours();
+  if (h < 11) return 'Manhã';
+  if (h < 17) return 'Tarde';
+  return 'Noite';
+}
+function turnoEmoji(n) { return {Manhã:'🌅',Tarde:'🌤️',Noite:'🌙'}[n]||'🚗'; }
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTm;
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = color || 'var(--border2)';
+  t.classList.add('show');
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+function switchTab(id) {
+  activeTab = id;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===id));
+  document.querySelectorAll('.tab-content').forEach(c => {
+    const on = c.id === 'tab-'+id;
+    c.classList.toggle('active', on);
+    c.style.display = on ? 'block' : 'none';
+  });
+  if (id==='chat') { scrollChat(); document.getElementById('chatInput').focus(); }
+  if (id==='historico') renderHistorico();
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// ══════════════════════════════════════
+// RENDER PAINEL
+// ══════════════════════════════════════
+function renderPainel() {
+  const bruto  = getBruto();
+  const gastos = getGastos();
+  const liq    = getLiq();
+  const kmTotal = getKmTotal();
+  const pct    = META > 0 ? Math.min((liq / META) * 100, 100) : 0;
+  const falta  = Math.max(META - liq, 0);
+
+  // META
+  document.getElementById('metaPct').textContent = pct.toFixed(0) + '%';
+  document.getElementById('metaPct').style.color = pct>=100 ? 'var(--green)' : pct>=60 ? 'var(--yellow)' : 'var(--text)';
+  document.getElementById('metaFalta').textContent = falta>0 ? 'Falta '+fmt(falta) : '✅ Meta atingida!';
+  document.getElementById('metaFalta').style.color = falta>0 ? 'var(--orange)' : 'var(--green)';
+  document.getElementById('metaLiqLabel').textContent = 'Líquido: '+fmt(liq);
+
+  const bar = document.getElementById('progBar');
+  bar.style.width = pct+'%';
+  const bc = pct>=100 ? '#00e87a' : pct>=60 ? '#f5c842' : '#ff7c3a';
+  bar.style.background = `linear-gradient(90deg,${bc}88,${bc})`;
+  bar.style.boxShadow = `0 0 10px ${bc}66`;
+
+  // CAIXA
+  document.getElementById('cBruto').textContent  = fmt(bruto);
+  document.getElementById('cGastos').textContent = fmt(gastos);
+  document.getElementById('cLiq').textContent    = fmt(liq);
+  document.getElementById('cLiq').style.color    = liq>=0 ? 'var(--blue)' : 'var(--red)';
+
+  // TELEMETRIA KM
+  const kmI = S.turnoAtivo ? S.kmI : null;
+  document.getElementById('telKmI').textContent    = S.turnos.length>0 && S.turnos[0].kmI ? S.turnos[0].kmI+' km' : (kmI ? kmI+' km' : '—');
+  document.getElementById('telKmF').textContent    = S.turnos.length>0 && S.turnos[S.turnos.length-1].kmF ? S.turnos[S.turnos.length-1].kmF+' km' : '—';
+  document.getElementById('telKmTotal').textContent = kmTotal>0 ? kmTotal+' km' : '0 km';
+  document.getElementById('telBKm').textContent    = kmTotal>0 ? fmt(bruto/kmTotal)+'/km' : '—';
+  document.getElementById('telLKm').textContent    = kmTotal>0 ? fmt(liq/kmTotal)+'/km'   : '—';
+  document.getElementById('telCorridas').textContent = S.corridas.length;
+
+  // TURNOS
+  ['Manhã','Tarde','Noite'].forEach(nome => {
+    const id = 't-'+{Manhã:'manha',Tarde:'tarde',Noite:'noite'}[nome];
+    const el = document.getElementById(id);
+    if (!el) return;
+    const t = S.turnos.find(x => x.nome===nome);
+    if (S.turnoAtivo===nome) {
+      el.textContent = '● Ativo'; el.style.color='var(--green)';
+    } else if (t) {
+      const km = t.kmI && t.kmF ? (t.kmF-t.kmI)+' km' : 'sem km';
+      el.textContent = '✓ '+km; el.style.color='var(--blue)';
+    } else {
+      el.textContent = '—'; el.style.color='var(--muted)';
+    }
+  });
+
+  // BTN TURNO
+  const btn = document.getElementById('btnTurno');
+  if (S.turnoAtivo) {
+    btn.textContent='⏹ Fechar Turno';
+    btn.style.color='var(--red)'; btn.style.borderColor='#ff4d6a33'; btn.style.background='#ff4d6a08';
+    btn.onclick = () => cmd('fechamento turno');
+  } else {
+    btn.textContent='▶ Abrir Turno';
+    btn.style.color='var(--green)'; btn.style.borderColor='#00e87a33'; btn.style.background='#00e87a08';
+    btn.onclick = cmdTurno;
+  }
+
+  // STATUS HEADER
+  document.getElementById('statusDot').classList.toggle('ativo', !!S.turnoAtivo);
+  document.getElementById('statusTxt').textContent = S.turnoAtivo ? turnoEmoji(S.turnoAtivo)+' '+S.turnoAtivo : 'Parado';
+
+  renderChart();
+}
+
+// ══════════════════════════════════════
+// CHART
+// ══════════════════════════════════════
+function renderChart() {
+  const canvas = document.getElementById('miniChart');
+  const empty  = document.getElementById('chartEmpty');
+  if (!S.corridas.length) { canvas.style.display='none'; empty.style.display='block'; return; }
+  canvas.style.display='block'; empty.style.display='none';
+
+  const W = canvas.parentElement.clientWidth - 28;
+  canvas.width=W; canvas.height=70;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,70);
+
+  // acumulado bruto
+  let acc=0;
+  const pts = S.corridas.map(c => { acc+=c.val; return acc; });
+  const max = Math.max(...pts, META);
+
+  // linha meta
+  const mY = 70 - (META/max)*60 - 5;
+  ctx.strokeStyle='#7c6fff44'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,mY); ctx.lineTo(W,mY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const step = pts.length>1 ? W/(pts.length-1) : W;
+
+  // área
+  const grad = ctx.createLinearGradient(0,0,0,70);
+  grad.addColorStop(0,'#00e87a33'); grad.addColorStop(1,'#00e87a00');
+  ctx.beginPath();
+  ctx.moveTo(0,70);
+  pts.forEach((v,i) => { const x=i*step, y=70-(v/max)*60-5; i===0?ctx.lineTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo((pts.length-1)*step,70); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  // linha
+  ctx.beginPath();
+  pts.forEach((v,i) => { const x=i*step, y=70-(v/max)*60-5; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.strokeStyle='#00e87a'; ctx.lineWidth=2; ctx.stroke();
+
+  // ponto final
+  const lx=(pts.length-1)*step, ly=70-(pts[pts.length-1]/max)*60-5;
+  ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2);
+  ctx.fillStyle='#00e87a'; ctx.fill();
+}
+
+// ══════════════════════════════════════
+// HISTÓRICO
+// ══════════════════════════════════════
+function renderHistorico() {
+  const wrap=document.getElementById('histWrap');
+  document.getElementById('histEmpty').style.display = S.historico.length ? 'none' : 'block';
+  wrap.querySelectorAll('.hist-card').forEach(e=>e.remove());
+  [...S.historico].reverse().forEach(d => {
+    const ok = d.liquido>=META;
+    const el=document.createElement('div'); el.className='hist-card';
+    el.innerHTML=`
+      <div class="hist-header">
+        <span class="hist-date">${d.data}</span>
+        <span class="badge" style="background:${ok?'#00e87a18':'#f5c84218'};color:${ok?'var(--green)':'var(--yellow)'};border:1px solid ${ok?'#00e87a33':'#f5c84233'}">${ok?'✓ Meta':'Parcial'}</span>
+      </div>
+      <div class="stat-row"><span class="stat-label">Bruto</span><span class="stat-val" style="color:var(--green)">${fmt(d.bruto)}</span></div>
+      <div class="stat-row"><span class="stat-label">Gastos</span><span class="stat-val" style="color:var(--red)">${fmt(d.gastos)}</span></div>
+      <div class="stat-row"><span class="stat-label">Líquido</span><span class="stat-val" style="color:var(--blue)">${fmt(d.liquido)}</span></div>
+      <div class="stat-row"><span class="stat-label">Corridas</span><span class="stat-val" style="color:var(--purple)">${d.corridas}</span></div>
+      <div class="stat-row"><span class="stat-label">KM</span><span class="stat-val">${d.km>0?d.km+' km':'—'}</span></div>
+    `;
+    wrap.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════
+// CHAT
+// ══════════════════════════════════════
+function addMsg(text, from='sys', type='') {
+  const box=document.getElementById('messages');
+  const wrap=document.createElement('div'); wrap.className='msg-wrap '+from;
+  const bub=document.createElement('div'); bub.className='msg-bubble'+(type?' '+type:'');
+  bub.textContent=text;
+  const tm=document.createElement('div'); tm.className='msg-time'; tm.textContent=agora();
+  wrap.appendChild(bub); wrap.appendChild(tm);
+  box.appendChild(wrap); scrollChat();
+}
+function scrollChat() { const m=document.getElementById('messages'); setTimeout(()=>m.scrollTop=m.scrollHeight,50); }
+function sendChat()  { const i=document.getElementById('chatInput');  const v=i.value.trim(); if(!v)return; i.value=''; processInput(v); }
+function sendFloat() { const i=document.getElementById('floatInput'); const v=i.value.trim(); if(!v)return; i.value=''; processInput(v); }
+function cmd(txt) { switchTab('chat'); setTimeout(()=>processInput(txt),80); }
+
+// ══════════════════════════════════════
+// KM MODAL
+// ══════════════════════════════════════
+function showKmModal(desc, cb) {
+  document.getElementById('kmDesc').textContent = desc||'Informe o KM atual do odômetro.';
+  document.getElementById('kmInput').value='';
+  document.getElementById('km-modal').classList.add('open');
+  kmCb=cb||null;
+  setTimeout(()=>document.getElementById('kmInput').focus(),100);
+}
+function closeKmModal() {
+  document.getElementById('km-modal').classList.remove('open');
+  if(kmCb){kmCb(null);kmCb=null;}
+}
+function confirmKm() {
+  const raw=document.getElementById('kmInput').value;
+  const v=parseInt(raw);
+  document.getElementById('km-modal').classList.remove('open');
+  if(kmCb){kmCb(isNaN(v)?null:v);kmCb=null;}
+  else if(!isNaN(v)){
+    // registro avulso
+    if(S.turnoAtivo){
+      if(!S.kmI){S.kmI=v;showToast('📍 KM inicial: '+v,'#f5c84244');}
+      else{showToast('⚠️ Feche o turno para registrar KM final.','#ff4d6a44');}
+    } else {
+      showToast('⚠️ Abra um turno primeiro.','#ff4d6a44');
+    }
+    save(); renderPainel();
+  }
+}
+document.getElementById('km-modal').addEventListener('click',e=>{if(e.target===document.getElementById('km-modal'))closeKmModal();});
+
+// ══════════════════════════════════════
+// PROCESSAR INPUT
+// ══════════════════════════════════════
+function cmdTurno() {
+  if(S.turnoAtivo) cmd('fechamento turno');
+  else cmd('abrir turno');
+}
+
+const isSysCmd = txt => ['modo controle','modo chat','abrir turno','fechamento turno','fechar turno','fechar dia','cancelar','listar','comandos'].some(c=>txt.toLowerCase().includes(c));
+
+function processInput(raw) {
+  const txt = raw.trim();
+  if(!txt) return;
+
+  // MODO CONTROLE: só registra valor sem conversa
+  if(S.modoControle && !isSysCmd(txt)) {
+    const v = parseValor(txt);
+    if(v && v>0 && v<5000) {
+      lastUndo={type:'corrida',val:v};
+      S.corridas.push({val:v,hora:Date.now()});
+      save(); renderPainel();
+      showToast('✅ '+fmt(v)+'  •  Bruto: '+fmt(getBruto())+'  Líq: '+fmt(getLiq()),'#00e87a44');
+    } else {
+      showToast('❓ Valor inválido','#ff4d6a44');
+    }
+    return;
+  }
+
+  addMsg(txt,'user');
+  const low=txt.toLowerCase().trim();
+
+  // ── MODO CONTROLE / CHAT ──
+  if(low.includes('modo controle')){S.modoControle=true;save();addMsg('🔒 Modo Controle ativado.\nValores registrados silenciosamente via toast.','sys','info');return;}
+  if(low.includes('modo chat')){S.modoControle=false;save();addMsg('💬 Modo Chat ativado.','sys','info');return;}
+
+  // ── LISTAR COMANDOS ──
+  if(low.includes('listar')&&low.includes('comandos')||low==='comandos'){
+    addMsg(`📋 COMANDOS\n\n▶ abrir turno — inicia o turno + pede KM\n⏹ fechamento turno — encerra + pede KM final\n📁 fechar dia — fecha o expediente\n↩ cancelar última — desfaz último lançamento\n🔒 modo controle — chat silenciado\n💬 modo chat — chat normal\n📋 listar comandos — esta lista\n\nENTRADA\n• Número puro → corrida (ex: 18,50)\n• Gasolina 45 → despesa de combustível\n• Despesa [tipo] [valor] → gasto genérico`,'sys','info');
+    return;
+  }
+
+  // ── ABRIR TURNO ──
+  if(low.includes('abrir turno')){
+    if(S.turnoAtivo){addMsg('⚠️ Turno '+S.turnoAtivo+' já está aberto.\nFaça o fechamento primeiro.','sys','error');return;}
+    const nome=getTurnoNome();
+    S.turnoAtivo=nome; S.kmI=null;
+    save();
+    showKmModal('KM inicial do odômetro (para telemetria). Pode pular.', km=>{
+      S.kmI = km;
+      save();
+      addMsg(`${turnoEmoji(nome)} Turno ${nome} aberto às ${agora()}.`+(km?`\n📍 KM inicial: ${km} km`:`\n📍 KM não registrado.`),'sys','success');
+      renderPainel();
+    });
+    return;
+  }
+
+  // ── FECHAR TURNO ──
+  if(low.includes('fechamento turno')||low.includes('fechar turno')){
+    if(!S.turnoAtivo){addMsg('⚠️ Nenhum turno aberto.','sys','error');return;}
+    const nome=S.turnoAtivo;
+    const fechar = kmF => {
+      const km = S.kmI && kmF ? kmF-S.kmI : 0;
+      S.turnos.push({nome, kmI:S.kmI, kmF, km});
+      S.turnoAtivo=null; S.kmI=null;
+      save();
+      addMsg(`✅ Turno ${nome} encerrado.\n🚗 KM percorrido: ${km>0?km+' km':'não registrado'}`,'sys','success');
+      renderPainel();
+    };
+    if(S.kmI) showKmModal('KM final do odômetro para calcular distância.', kmF=>fechar(kmF));
+    else fechar(null);
+    return;
+  }
+
+  // ── FECHAR DIA ──
+  if(low.includes('fechar dia')){
+    if(S.turnoAtivo){addMsg('⚠️ Feche o turno ativo antes de encerrar o dia.','sys','error');return;}
+    const bruto=getBruto(), gastos=getGastos(), liq=getLiq(), km=getKmTotal();
+    S.historico.push({data:hoje(),bruto,gastos,liquido:liq,corridas:S.corridas.length,km});
+    S.corridas=[]; S.despesas=[]; S.turnos=[]; S.turnoAtivo=null; S.kmI=null;
+    save(); renderPainel();
+    addMsg(`📁 Dia ${hoje()} fechado!\n\n💰 Bruto: ${fmt(bruto)}\n💸 Gastos: ${fmt(gastos)}\n✅ Líquido: ${fmt(liq)}\n🚗 KM: ${km>0?km+' km':'—'}\n🏁 Corridas: ${S.historico[S.historico.length-1].corridas}`,'sys',liq>=META?'success':'info');
+    return;
+  }
+
+  // ── CANCELAR ÚLTIMA ──
+  if(low.includes('cancelar')||low.includes('desfazer')){
+    if(!lastUndo){addMsg('↩️ Nada para desfazer.','sys','error');return;}
+    if(lastUndo.type==='corrida'&&S.corridas.length){
+      S.corridas.pop();
+      addMsg(`↩️ Última corrida (${fmt(lastUndo.val)}) removida.\nBruto: ${fmt(getBruto())}  Líquido: ${fmt(getLiq())}`,'sys','info');
+    } else if(lastUndo.type==='despesa'&&S.despesas.length){
+      S.despesas.pop();
+      addMsg(`↩️ Última despesa (${fmt(lastUndo.val)}) removida.\nGastos: ${fmt(getGastos())}  Líquido: ${fmt(getLiq())}`,'sys','info');
+    }
+    lastUndo=null; save(); renderPainel();
+    return;
+  }
+
+  // ── DESPESA com palavra-chave ──
+  const kw=/gasolina|combustível|combustivel|etanol|álcool|alcool|almoço|almoco|lanche|lavagem|pedágio|pedagio|seguro|manutenção|manutencao|borracharia|pneu|óleo|oleo|recarga|celular|internet|taxa|multa|estacionamento/i;
+  const dmatch = txt.match(new RegExp('('+kw.source+')[\\s\\:]+([\\d\\.,]+)','i'));
+  if(dmatch){
+    const desc=dmatch[1], v=parseValor(dmatch[2]);
+    if(v&&v>0){
+      lastUndo={type:'despesa',val:v};
+      S.despesas.push({desc,val:v,hora:Date.now()});
+      save(); renderPainel();
+      addMsg(`🔴 ${desc}: ${fmt(v)}\nGastos: ${fmt(getGastos())}  Líquido: ${fmt(getLiq())}`,'sys','error');
+      return;
+    }
+  }
+
+  // ── DESPESA genérica: "Despesa [tipo] [valor]" ──
+  const dg = low.match(/^despesa\s+(.+?)\s+([\d\.,]+)$/);
+  if(dg){
+    const desc=dg[1], v=parseValor(dg[2]);
+    if(v&&v>0){
+      lastUndo={type:'despesa',val:v};
+      S.despesas.push({desc,val:v,hora:Date.now()});
+      save(); renderPainel();
+      addMsg(`🔴 ${desc}: ${fmt(v)}\nGastos: ${fmt(getGastos())}  Líquido: ${fmt(getLiq())}`,'sys','error');
+      return;
+    }
+  }
+
+  // ── NÚMERO PURO = corrida ──
+  if(/^[\d\.,]+$/.test(txt)){
+    const v=parseValor(txt);
+    if(v&&v>0&&v<5000){
+      lastUndo={type:'corrida',val:v};
+      S.corridas.push({val:v,hora:Date.now()});
+      save(); renderPainel();
+      addMsg(`✅ Corrida: ${fmt(v)}\nBruto: ${fmt(getBruto())}  Gastos: ${fmt(getGastos())}  Líquido: ${fmt(getLiq())}`,'sys','success');
+      return;
+    }
+  }
+
+  // ── NÚMERO COM CONTEXTO ──
+  const nm=txt.match(/([\d\.,]+)/);
+  if(nm){
+    const v=parseValor(nm[1]);
+    if(v&&v>0){
+      const isDespesa=/despesa|gasto|paguei|custou|abasteci|enchi/i.test(txt);
+      if(isDespesa){
+        lastUndo={type:'despesa',val:v};
+        S.despesas.push({desc:'Gasto',val:v,hora:Date.now()});
+        save(); renderPainel();
+        addMsg(`🔴 Despesa: ${fmt(v)}\nGastos: ${fmt(getGastos())}  Líquido: ${fmt(getLiq())}`,'sys','error');
+      } else {
+        lastUndo={type:'corrida',val:v};
+        S.corridas.push({val:v,hora:Date.now()});
+        save(); renderPainel();
+        addMsg(`✅ Corrida: ${fmt(v)}\nBruto: ${fmt(getBruto())}  Líquido: ${fmt(getLiq())}`,'sys','success');
+      }
+      return;
+    }
+  }
+
+  addMsg(`❓ Não entendi "${txt}".\nEnvie só o valor da corrida (ex: 18,50), uma despesa (ex: Gasolina 45,00) ou "listar comandos".`,'sys','error');
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+load();
+renderPainel();
+document.querySelectorAll('.tab-content').forEach(c => { if(c.id!=='tab-painel') c.style.display='none'; });
+addMsg('🚀 Sistema carregado.\n\nEnvie o valor de uma corrida (ex: 18,50), uma despesa (ex: Gasolina 45,00) ou "listar comandos".','sys','info');
+</script>
+</body>
+</html>
